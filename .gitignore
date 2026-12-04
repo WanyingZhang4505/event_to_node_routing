@@ -1,0 +1,11 @@
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Local environment
+trillium_env/
+
+# Large/raw datasets and generated artifacts
+raw_data/data/
+raw_data/data_filtered/
+raw_data/prepared/

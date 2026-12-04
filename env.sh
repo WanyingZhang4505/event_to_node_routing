@@ -9,6 +9,10 @@ VENV=/scratch/alicezh/routing/trillium_env
 while [ -n "$CONDA_PREFIX" ]; do conda deactivate 2>/dev/null || break; done
 
 # 2. 加载 Trillium 要求的 python (每次都要)
+#    datasetsforecast 依赖 pyarrow. 集群不允许 pip 装 pyarrow, 必须在激活 venv 之前 load arrow.
+#    arrow/18.1.0 是仍兼容 python/3.10 的最新版; 它会把 python 切到 3.11, 所以再 load 一次 3.10.
+module load python/3.10
+module load arrow/18.1.0
 module load python/3.10
 
 # 3. 首次运行: 建 virtualenv 并用 --no-index 从 cvmfs wheelhouse 装依赖
@@ -21,5 +25,13 @@ if [ ! -d "$VENV" ]; then
 else
     source "$VENV/bin/activate"
 fi
+
+# Nixtla 分层基准不在 cvmfs wheelhouse 里, 已装过就跳过
+python -c "import datasetsforecast, hierarchicalforecast" >/dev/null 2>&1 || \
+    pip install datasetsforecast hierarchicalforecast
+
+# GDELT python 包不在 cvmfs wheelhouse 里, 已装过就跳过
+python -c "import gdelt" >/dev/null 2>&1 || \
+    pip install gdelt
 
 echo ">> env ready: $(which python) ($(python --version 2>&1))"
